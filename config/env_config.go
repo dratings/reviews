@@ -1,6 +1,7 @@
 package config
 
 import (
+	"fmt"
 	"net"
 	"os"
 
@@ -12,6 +13,14 @@ type EnvConfig struct {
 	// HTTP
 	HttpHost string `env:"HTTP_HOST,required"`
 	HttpPort string `env:"HTTP_PORT,required"`
+	// PostgreSQL
+	PostgresHost     string `env:"POSTGRES_HOST,required"`
+	PostgresPort     string `env:"POSTGRES_PORT,required"`
+	PostgresDatabase string `env:"POSTGRES_DATABASE,required"`
+	PostgresUser     string `env:"POSTGRES_USER,required"`
+	PostgresPassword string `env:"POSTGRES_PASSWORD,required"`
+	// MigrationsDir
+	MigrationsDir string `env:"MIGRATIONS_DIR" endDefault:"migrations"`
 }
 
 func NewEnvConfig(file string) (Config, error) {
@@ -31,4 +40,19 @@ func NewEnvConfig(file string) (Config, error) {
 
 func (c *EnvConfig) HttpAddress() string {
 	return net.JoinHostPort(c.HttpHost, c.HttpPort)
+}
+
+func (c *EnvConfig) DbURI() string {
+	return fmt.Sprintf(
+		"postgres://%s:%s@%s:%s/%s",
+		c.PostgresUser,
+		c.PostgresPassword,
+		c.PostgresHost,
+		c.PostgresPort,
+		c.PostgresDatabase,
+	)
+}
+
+func (c *EnvConfig) MigrationsDIR() string {
+	return c.MigrationsDir
 }
