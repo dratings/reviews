@@ -1,5 +1,5 @@
 -- +goose Up
-CREATE TABLE reviews (
+CREATE TABLE review (
     id            UUID PRIMARY KEY,
     driver_id     UUID        NOT NULL,
     author_id     UUID        NOT NULL,
@@ -10,4 +10,4 @@ CREATE TABLE reviews (
 );
 
 -- +goose Down
-DROP TABLE reviews;
+DROP TABLE review;

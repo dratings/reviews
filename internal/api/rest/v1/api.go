@@ -3,19 +3,22 @@ package v1
 import (
 	"encoding/json"
 	"net/http"
+	"reviews/internal/modules/moderation"
 	"reviews/internal/modules/review"
 )
 
 type Handler struct {
-	service review.Service
+	review     review.Service
+	moderation moderation.Service
 }
 
-func New(service review.Service) *Handler {
-	return &Handler{service: service}
+func New(review review.Service, moderation moderation.Service) *Handler {
+	return &Handler{review: review, moderation: moderation}
 }
 
 func (h *Handler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v1/driver/{id}/review", h.CreateReview)
+	mux.HandleFunc("POST /v1/driver/{id}/moderate", h.CreateModeration)
 }
 
 type errorBody struct {

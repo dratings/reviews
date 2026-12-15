@@ -3,7 +3,6 @@ package v1
 import (
 	"encoding/json"
 	"errors"
-	"log"
 	"net/http"
 	"reviews/internal/modules/review"
 	"time"
@@ -41,7 +40,7 @@ func (h *Handler) CreateReview(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	createdReview, err := h.service.CreateReview(r.Context(), review.Review{
+	createdReview, err := h.review.CreateReview(r.Context(), review.Review{
 		DriverID: driverID,
 		AuthorID: req.AuthorID,
 		OrderID:  req.OrderID,
@@ -57,7 +56,6 @@ func (h *Handler) CreateReview(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusConflict, "review_exists", err.Error())
 		return
 	case err != nil:
-		log.Printf("create review: %v", err)
 		writeError(w, http.StatusInternalServerError, "internal", "Внутренняя ошибка сервера")
 		return
 	}

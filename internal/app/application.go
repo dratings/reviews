@@ -17,7 +17,7 @@ func RunApplication(cfg config.Config) error {
 	defer c.Close()
 
 	mux := http.NewServeMux()
-	v1.New(c.ReviewService()).Register(mux)
+	v1.New(c.ReviewService(), c.ModerationService()).Register(mux)
 
 	return bootstrap.RunHttpServer(cfg, mux)
 }

@@ -24,13 +24,13 @@ func NewStorage(db *pgxpool.Pool) Storage {
 	return &storage{db: db}
 }
 
-const reviewsTable string = "reviews"
+const reviewTable string = "review"
 
 var psql = sq.StatementBuilder.PlaceholderFormat(sq.Dollar)
 
 func (s *storage) CreateReview(ctx context.Context, review Review) error {
 	query, args, err := psql.
-		Insert(reviewsTable).
+		Insert(reviewTable).
 		SetMap(map[string]any{
 			"id":         review.ID,
 			"driver_id":  review.DriverID,
@@ -58,7 +58,7 @@ func (s *storage) GetReview(ctx context.Context, driverId uuid.UUID, authorId uu
 			"id", "driver_id", "author_id", "order_id", "rating", "text",
 			"created_at",
 		).
-		From(reviewsTable).
+		From(reviewTable).
 		Where(sq.Eq{"driver_id": driverId, "author_id": authorId}).
 		ToSql()
 	if err != nil {
