@@ -7,12 +7,10 @@ import (
 	"time"
 )
 
-func RunHttpServer(cfg config.Config) error {
-	mux := http.NewServeMux()
-
+func RunHttpServer(cfg config.Config, handler http.Handler) error {
 	srv := &http.Server{
 		Addr:              cfg.HttpAddress(),
-		Handler:           mux,
+		Handler:           handler,
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 

@@ -1,0 +1,82 @@
+package review
+
+import (
+	"context"
+	"errors"
+	"fmt"
+
+	sq "github.com/Masterminds/squirrel"
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
+)
+
+type Storage interface {
+	CreateReview(ctx context.Context, review Review) error
+	GetReview(ctx context.Context, driverId uuid.UUID, authorId uuid.UUID) (*Review, error)
+}
+
+type storage struct {
+	db *pgxpool.Pool
+}
+
+func NewStorage(db *pgxpool.Pool) Storage {
+	return &storage{db: db}
+}
+
+const reviewsTable string = "reviews"
+
+var psql = sq.StatementBuilder.PlaceholderFormat(sq.Dollar)
+
+func (s *storage) CreateReview(ctx context.Context, review Review) error {
+	query, args, err := psql.
+		Insert(reviewsTable).
+		SetMap(map[string]any{
+			"id":         review.ID,
+			"driver_id":  review.DriverID,
+			"author_id":  review.AuthorID,
+			"order_id":   review.OrderID,
+			"rating":     review.Rating,
+			"text":       review.Text,
+			"created_at": review.CreatedAt,
+		}).
+		ToSql()
+	if err != nil {
+		return fmt.Errorf("ошибка при сборке запроса на создание отзыва: %w", err)
+	}
+
+	if _, err := s.db.Exec(ctx, query, args...); err != nil {
+		return fmt.Errorf("ошибка при сохранении отзыва: %w", err)
+	}
+
+	return nil
+}
+
+func (s *storage) GetReview(ctx context.Context, driverId uuid.UUID, authorId uuid.UUID) (*Review, error) {
+	query, args, err := psql.
+		Select(
+			"id", "driver_id", "author_id", "order_id", "rating", "text",
+			"created_at",
+		).
+		From(reviewsTable).
+		Where(sq.Eq{"driver_id": driverId, "author_id": authorId}).
+		ToSql()
+	if err != nil {
+		return nil, fmt.Errorf("ошибка при сборке запроса на получение отзыва: %w", err)
+	}
+
+	rows, err := s.db.Query(ctx, query, args...)
+	if err != nil {
+		return nil, fmt.Errorf("ошибка при получении отзыва: %w", err)
+	}
+
+	review, err := pgx.CollectOneRow(rows, pgx.RowToStructByName[Review])
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("ошибка при чтении отзыва: %w", err)
+	}
+
+	return &review, nil
+}
