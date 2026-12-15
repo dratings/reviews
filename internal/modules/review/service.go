@@ -35,7 +35,7 @@ func (s *service) CreateReview(ctx context.Context, review Review) (*Review, err
 		return nil, ErrInvalidRating
 	}
 
-	existedReview, err := s.storage.GetReview(ctx, review.DriverID, review.AuthorID)
+	existedReview, err := s.storage.GetReview(ctx, review.DriverID, review.AuthorID, review.OrderID)
 	if err != nil {
 		return nil, err
 	}

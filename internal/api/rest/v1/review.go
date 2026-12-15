@@ -11,10 +11,10 @@ import (
 )
 
 type createReviewRequest struct {
-	AuthorID uuid.UUID  `json:"author_id"`
-	OrderID  *uuid.UUID `json:"order_id"`
-	Rating   int16      `json:"rating"`
-	Text     *string    `json:"text"`
+	AuthorID uuid.UUID `json:"author_id"`
+	OrderID  uuid.UUID `json:"order_id"`
+	Rating   int16     `json:"rating"`
+	Text     *string   `json:"text"`
 }
 
 type createReviewResponse struct {
@@ -37,6 +37,10 @@ func (h *Handler) CreateReview(w http.ResponseWriter, r *http.Request) {
 	}
 	if req.AuthorID == uuid.Nil {
 		writeError(w, http.StatusBadRequest, "validation_error", "Идентификатор автора обязателен")
+		return
+	}
+	if req.OrderID == uuid.Nil {
+		writeError(w, http.StatusBadRequest, "validation_error", "Идентификатор заказа обязателен")
 		return
 	}
 

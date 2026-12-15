@@ -13,7 +13,7 @@ import (
 
 type Storage interface {
 	CreateReview(ctx context.Context, review Review) error
-	GetReview(ctx context.Context, driverId uuid.UUID, authorId uuid.UUID) (*Review, error)
+	GetReview(ctx context.Context, driverId uuid.UUID, authorId uuid.UUID, orderID uuid.UUID) (*Review, error)
 }
 
 type storage struct {
@@ -52,14 +52,14 @@ func (s *storage) CreateReview(ctx context.Context, review Review) error {
 	return nil
 }
 
-func (s *storage) GetReview(ctx context.Context, driverId uuid.UUID, authorId uuid.UUID) (*Review, error) {
+func (s *storage) GetReview(ctx context.Context, driverId uuid.UUID, authorId uuid.UUID, orderId uuid.UUID) (*Review, error) {
 	query, args, err := psql.
 		Select(
 			"id", "driver_id", "author_id", "order_id", "rating", "text",
 			"created_at",
 		).
 		From(reviewTable).
-		Where(sq.Eq{"driver_id": driverId, "author_id": authorId}).
+		Where(sq.Eq{"driver_id": driverId, "author_id": authorId, "order_id": orderId}).
 		ToSql()
 	if err != nil {
 		return nil, fmt.Errorf("ошибка при сборке запроса на получение отзыва: %w", err)
