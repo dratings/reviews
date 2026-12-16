@@ -7,6 +7,8 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+
+	"reviews/internal/clients/roster"
 )
 
 var (
@@ -19,15 +21,26 @@ type Service interface {
 
 type service struct {
 	storage Storage
+	roster  roster.Client
 }
 
-func NewService(storage Storage) Service {
-	return &service{storage: storage}
+func NewService(storage Storage, roster roster.Client) Service {
+	return &service{storage: storage, roster: roster}
 }
 
 func (s *service) CreateModeration(ctx context.Context, moderation Moderation) (*Moderation, error) {
 	if strings.TrimSpace(moderation.Reason) == "" {
 		return nil, ErrEmptyReason
+	}
+
+	if moderation.IsBlocked {
+		if _, err := s.roster.BlockDriver(ctx, moderation.DriverID); err != nil {
+			return nil, err
+		}
+	} else {
+		if _, err := s.roster.GetDriver(ctx, moderation.DriverID); err != nil {
+			return nil, err
+		}
 	}
 
 	moderation.ID = uuid.New()

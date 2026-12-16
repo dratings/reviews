@@ -2,7 +2,9 @@ package v1
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
+	"reviews/internal/clients/roster"
 	"reviews/internal/modules/moderation"
 	"reviews/internal/modules/review"
 )
@@ -28,6 +30,18 @@ type errorBody struct {
 
 type errorResponse struct {
 	Error errorBody `json:"error"`
+}
+
+func writeRosterError(w http.ResponseWriter, err error) bool {
+	switch {
+	case errors.Is(err, roster.ErrDriverNotFound):
+		writeError(w, http.StatusNotFound, "driver_not_found", err.Error())
+	case errors.Is(err, roster.ErrRosterUnavailable):
+		writeError(w, http.StatusServiceUnavailable, "roster_unavailable", roster.ErrRosterUnavailable.Error())
+	default:
+		return false
+	}
+	return true
 }
 
 func writeJSON(w http.ResponseWriter, status int, body any) {

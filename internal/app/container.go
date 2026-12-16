@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"fmt"
+	"reviews/internal/clients/roster"
 	"reviews/internal/modules/moderation"
 	"reviews/internal/modules/review"
 
@@ -19,6 +20,7 @@ type Container interface {
 
 type container struct {
 	db                *pgxpool.Pool
+	rosterClient      roster.Client
 	reviewService     review.Service
 	moderationService moderation.Service
 }
@@ -29,14 +31,21 @@ func NewContainer(ctx context.Context, cfg config.Config) (Container, error) {
 		return nil, err
 	}
 
+	rosterClient, err := roster.NewClient(cfg.RosterAddress())
+	if err != nil {
+		db.Close()
+		return nil, err
+	}
+
 	reviewStorage := review.NewStorage(db)
 	moderationStorage := moderation.NewStorage(db)
 
-	reviewService := review.NewService(reviewStorage)
-	moderationService := moderation.NewService(moderationStorage)
+	reviewService := review.NewService(reviewStorage, rosterClient)
+	moderationService := moderation.NewService(moderationStorage, rosterClient)
 
 	return &container{
 		db:                db,
+		rosterClient:      rosterClient,
 		reviewService:     reviewService,
 		moderationService: moderationService,
 	}, nil
@@ -65,5 +74,6 @@ func (c *container) ModerationService() moderation.Service {
 }
 
 func (c *container) Close() {
+	_ = c.rosterClient.Close()
 	c.db.Close()
 }

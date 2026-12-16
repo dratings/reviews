@@ -20,7 +20,9 @@ type EnvConfig struct {
 	PostgresUser     string `env:"POSTGRES_USER,required"`
 	PostgresPassword string `env:"POSTGRES_PASSWORD,required"`
 	// MigrationsDir
-	MigrationsDir string `env:"MIGRATIONS_DIR" endDefault:"migrations"`
+	MigrationsDir string `env:"MIGRATIONS_DIR" envDefault:"migrations"`
+	// Roster
+	RosterAddr string `env:"ROSTER_GRPC_ADDRESS,required"`
 }
 
 func NewEnvConfig(file string) (Config, error) {
@@ -55,4 +57,8 @@ func (c *EnvConfig) DbURI() string {
 
 func (c *EnvConfig) MigrationsDIR() string {
 	return c.MigrationsDir
+}
+
+func (c *EnvConfig) RosterAddress() string {
+	return c.RosterAddr
 }

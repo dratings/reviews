@@ -55,6 +55,8 @@ func (h *Handler) CreateModeration(w http.ResponseWriter, r *http.Request) {
 	case errors.Is(err, moderation.ErrEmptyReason):
 		writeError(w, http.StatusBadRequest, "validation_error", err.Error())
 		return
+	case writeRosterError(w, err):
+		return
 	case err != nil:
 		writeError(w, http.StatusInternalServerError, "internal", "Внутренняя ошибка сервера")
 		return

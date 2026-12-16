@@ -59,6 +59,11 @@ func (h *Handler) CreateReview(w http.ResponseWriter, r *http.Request) {
 	case errors.Is(err, review.ErrReviewExists):
 		writeError(w, http.StatusConflict, "review_exists", err.Error())
 		return
+	case errors.Is(err, review.ErrDriverBlocked):
+		writeError(w, http.StatusConflict, "driver_blocked", err.Error())
+		return
+	case writeRosterError(w, err):
+		return
 	case err != nil:
 		writeError(w, http.StatusInternalServerError, "internal", "Внутренняя ошибка сервера")
 		return

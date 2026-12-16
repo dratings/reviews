@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+package roster.v1;
+
+option go_package = "reviews/pkg/api/roster/v1;rosterv1";
+
+service RosterService {
+  rpc GetDriver(GetDriverRequest) returns (GetDriverResponse);
+  rpc BlockDriver(BlockDriverRequest) returns (BlockDriverResponse);
+}
+
+message Driver {
+  string id          = 1;
+  string last_name   = 2;
+  string first_name  = 3;
+  string middle_name = 4;
+  string phone       = 5;
+  int32  rating      = 6;
+  bool   is_blocked  = 7;
+}
+
+message GetDriverRequest {
+  string driver_id = 1;
+}
+
+message GetDriverResponse {
+  Driver driver = 1;
+}
+
+message BlockDriverRequest {
+  string driver_id = 1;
+}
+
+message BlockDriverResponse {
+  Driver driver = 1;
+}
