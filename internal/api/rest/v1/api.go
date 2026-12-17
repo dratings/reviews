@@ -21,6 +21,8 @@ func New(review review.Service, moderation moderation.Service) *Handler {
 func (h *Handler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v1/driver/{id}/review", h.CreateReview)
 	mux.HandleFunc("POST /v1/driver/{id}/moderate", h.CreateModeration)
+	mux.HandleFunc("GET /swagger", h.SwaggerUI)
+	mux.HandleFunc("GET /swagger/openapi.yaml", h.SwaggerSpec)
 }
 
 type errorBody struct {

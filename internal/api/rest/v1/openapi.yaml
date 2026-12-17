@@ -1,0 +1,146 @@
+openapi: 3.0.3
+info:
+  title: Reviews API
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080
+paths:
+  /v1/driver/{id}/review:
+    post:
+      summary: Оставить отзыв о водителе
+      tags: [reviews]
+      parameters:
+        - $ref: '#/components/parameters/DriverID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateReviewRequest'
+      responses:
+        '201':
+          description: Отзыв создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateReviewResponse'
+        '400':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
+        '409':
+          $ref: '#/components/responses/Error'
+        '500':
+          $ref: '#/components/responses/Error'
+        '503':
+          $ref: '#/components/responses/Error'
+  /v1/driver/{id}/moderate:
+    post:
+      summary: Промодерировать водителя
+      tags: [moderation]
+      parameters:
+        - $ref: '#/components/parameters/DriverID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateModerationRequest'
+      responses:
+        '201':
+          description: Модерация сохранена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateModerationResponse'
+        '400':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
+        '500':
+          $ref: '#/components/responses/Error'
+        '503':
+          $ref: '#/components/responses/Error'
+components:
+  parameters:
+    DriverID:
+      name: id
+      in: path
+      required: true
+      description: Идентификатор водителя
+      schema:
+        type: string
+        format: uuid
+  schemas:
+    CreateReviewRequest:
+      type: object
+      required: [author_id, order_id, rating]
+      properties:
+        author_id:
+          type: string
+          format: uuid
+        order_id:
+          type: string
+          format: uuid
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        text:
+          type: string
+          nullable: true
+    CreateReviewResponse:
+      type: object
+      properties:
+        review_id:
+          type: string
+          format: uuid
+        driver_id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+    CreateModerationRequest:
+      type: object
+      required: [moderator_id, is_blocked, reason]
+      properties:
+        moderator_id:
+          type: string
+          format: uuid
+        is_blocked:
+          type: boolean
+        reason:
+          type: string
+    CreateModerationResponse:
+      type: object
+      properties:
+        moderation_id:
+          type: string
+          format: uuid
+        driver_id:
+          type: string
+          format: uuid
+        is_blocked:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              enum: [validation_error, review_exists, driver_blocked, driver_not_found, roster_unavailable, internal]
+            message:
+              type: string
+  responses:
+    Error:
+      description: Ошибка
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
