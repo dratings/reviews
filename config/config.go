@@ -5,4 +5,5 @@ type Config interface {
 	DbURI() string
 	MigrationsDIR() string
 	RosterAddress() string
+	KafkaBrokers() []string
 }

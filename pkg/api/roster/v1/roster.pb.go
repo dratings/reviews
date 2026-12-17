@@ -28,7 +28,7 @@ type Driver struct {
 	FirstName     string                 `protobuf:"bytes,3,opt,name=first_name,json=firstName,proto3" json:"first_name,omitempty"`
 	MiddleName    string                 `protobuf:"bytes,4,opt,name=middle_name,json=middleName,proto3" json:"middle_name,omitempty"`
 	Phone         string                 `protobuf:"bytes,5,opt,name=phone,proto3" json:"phone,omitempty"`
-	Rating        int32                  `protobuf:"varint,6,opt,name=rating,proto3" json:"rating,omitempty"`
+	Rating        float64                `protobuf:"fixed64,6,opt,name=rating,proto3" json:"rating,omitempty"`
 	IsBlocked     bool                   `protobuf:"varint,7,opt,name=is_blocked,json=isBlocked,proto3" json:"is_blocked,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -99,7 +99,7 @@ func (x *Driver) GetPhone() string {
 	return ""
 }
 
-func (x *Driver) GetRating() int32 {
+func (x *Driver) GetRating() float64 {
 	if x != nil {
 		return x.Rating
 	}
@@ -302,7 +302,7 @@ const file_roster_v1_roster_proto_rawDesc = "" +
 	"\vmiddle_name\x18\x04 \x01(\tR\n" +
 	"middleName\x12\x14\n" +
 	"\x05phone\x18\x05 \x01(\tR\x05phone\x12\x16\n" +
-	"\x06rating\x18\x06 \x01(\x05R\x06rating\x12\x1d\n" +
+	"\x06rating\x18\x06 \x01(\x01R\x06rating\x12\x1d\n" +
 	"\n" +
 	"is_blocked\x18\a \x01(\bR\tisBlocked\"/\n" +
 	"\x10GetDriverRequest\x12\x1b\n" +

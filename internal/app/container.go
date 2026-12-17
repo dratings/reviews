@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"reviews/internal/clients/roster"
+	"reviews/internal/kafka"
 	"reviews/internal/modules/moderation"
 	"reviews/internal/modules/review"
 
@@ -21,6 +22,7 @@ type Container interface {
 type container struct {
 	db                *pgxpool.Pool
 	rosterClient      roster.Client
+	reviewProducer    *kafka.ReviewProducer
 	reviewService     review.Service
 	moderationService moderation.Service
 }
@@ -37,15 +39,18 @@ func NewContainer(ctx context.Context, cfg config.Config) (Container, error) {
 		return nil, err
 	}
 
+	reviewProducer := kafka.NewReviewProducer(cfg.KafkaBrokers())
+
 	reviewStorage := review.NewStorage(db)
 	moderationStorage := moderation.NewStorage(db)
 
-	reviewService := review.NewService(reviewStorage, rosterClient)
+	reviewService := review.NewService(reviewStorage, rosterClient, reviewProducer)
 	moderationService := moderation.NewService(moderationStorage, rosterClient)
 
 	return &container{
 		db:                db,
 		rosterClient:      rosterClient,
+		reviewProducer:    reviewProducer,
 		reviewService:     reviewService,
 		moderationService: moderationService,
 	}, nil
@@ -74,6 +79,7 @@ func (c *container) ModerationService() moderation.Service {
 }
 
 func (c *container) Close() {
+	_ = c.reviewProducer.Close()
 	_ = c.rosterClient.Close()
 	c.db.Close()
 }

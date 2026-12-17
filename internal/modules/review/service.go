@@ -8,6 +8,7 @@ import (
 	"github.com/google/uuid"
 
 	"reviews/internal/clients/roster"
+	"reviews/internal/kafka"
 )
 
 const (
@@ -26,12 +27,13 @@ type Service interface {
 }
 
 type service struct {
-	storage Storage
-	roster  roster.Client
+	storage  Storage
+	roster   roster.Client
+	producer *kafka.ReviewProducer
 }
 
-func NewService(storage Storage, roster roster.Client) Service {
-	return &service{storage: storage, roster: roster}
+func NewService(storage Storage, roster roster.Client, producer *kafka.ReviewProducer) Service {
+	return &service{storage: storage, roster: roster, producer: producer}
 }
 
 func (s *service) CreateReview(ctx context.Context, review Review) (*Review, error) {
@@ -62,5 +64,16 @@ func (s *service) CreateReview(ctx context.Context, review Review) (*Review, err
 	if err != nil {
 		return nil, err
 	}
+
+	err = s.producer.SendReview(ctx, kafka.ReviewEvent{
+		ReviewID:  review.ID,
+		DriverID:  review.DriverID,
+		Rating:    review.Rating,
+		CreatedAt: review.CreatedAt,
+	})
+	if err != nil {
+		return nil, err
+	}
+
 	return &review, nil
 }

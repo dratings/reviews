@@ -23,6 +23,8 @@ type EnvConfig struct {
 	MigrationsDir string `env:"MIGRATIONS_DIR" envDefault:"migrations"`
 	// Roster
 	RosterAddr string `env:"ROSTER_GRPC_ADDRESS,required"`
+	// Kafka
+	KafkaBrokerList []string `env:"KAFKA_BROKERS,required" envSeparator:","`
 }
 
 func NewEnvConfig(file string) (Config, error) {
@@ -61,4 +63,8 @@ func (c *EnvConfig) MigrationsDIR() string {
 
 func (c *EnvConfig) RosterAddress() string {
 	return c.RosterAddr
+}
+
+func (c *EnvConfig) KafkaBrokers() []string {
+	return c.KafkaBrokerList
 }
