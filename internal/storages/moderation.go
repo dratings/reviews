@@ -1,30 +1,29 @@
-package moderation
+package storages
 
 import (
 	"context"
 	"fmt"
 
-	sq "github.com/Masterminds/squirrel"
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"reviews/internal/models"
 )
 
-type Storage interface {
-	CreateModeration(ctx context.Context, moderation Moderation) error
+type ModerationStorage interface {
+	CreateModeration(ctx context.Context, moderation models.Moderation) error
 }
 
-type storage struct {
+type moderationStorage struct {
 	db *pgxpool.Pool
 }
 
-func NewStorage(db *pgxpool.Pool) Storage {
-	return &storage{db: db}
+func NewModerationStorage(db *pgxpool.Pool) ModerationStorage {
+	return &moderationStorage{db: db}
 }
 
 const moderationTable string = "moderation"
 
-var psql = sq.StatementBuilder.PlaceholderFormat(sq.Dollar)
-
-func (s *storage) CreateModeration(ctx context.Context, moderation Moderation) error {
+func (s *moderationStorage) CreateModeration(ctx context.Context, moderation models.Moderation) error {
 	query, args, err := psql.
 		Insert(moderationTable).
 		SetMap(map[string]any{

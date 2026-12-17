@@ -5,16 +5,15 @@ import (
 	"errors"
 	"net/http"
 	"reviews/internal/clients/roster"
-	"reviews/internal/modules/moderation"
-	"reviews/internal/modules/review"
+	"reviews/internal/services"
 )
 
 type Handler struct {
-	review     review.Service
-	moderation moderation.Service
+	review     services.ReviewService
+	moderation services.ModerationService
 }
 
-func New(review review.Service, moderation moderation.Service) *Handler {
+func New(review services.ReviewService, moderation services.ModerationService) *Handler {
 	return &Handler{review: review, moderation: moderation}
 }
 

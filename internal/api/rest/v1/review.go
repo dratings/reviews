@@ -4,7 +4,8 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
-	"reviews/internal/modules/review"
+	"reviews/internal/models"
+	"reviews/internal/services"
 	"time"
 
 	"github.com/google/uuid"
@@ -44,7 +45,7 @@ func (h *Handler) CreateReview(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	createdReview, err := h.review.CreateReview(r.Context(), review.Review{
+	createdReview, err := h.review.CreateReview(r.Context(), models.Review{
 		DriverID: driverID,
 		AuthorID: req.AuthorID,
 		OrderID:  req.OrderID,
@@ -53,13 +54,13 @@ func (h *Handler) CreateReview(w http.ResponseWriter, r *http.Request) {
 	})
 
 	switch {
-	case errors.Is(err, review.ErrInvalidRating):
+	case errors.Is(err, services.ErrInvalidRating):
 		writeError(w, http.StatusBadRequest, "validation_error", err.Error())
 		return
-	case errors.Is(err, review.ErrReviewExists):
+	case errors.Is(err, services.ErrReviewExists):
 		writeError(w, http.StatusConflict, "review_exists", err.Error())
 		return
-	case errors.Is(err, review.ErrDriverBlocked):
+	case errors.Is(err, services.ErrDriverBlocked):
 		writeError(w, http.StatusConflict, "driver_blocked", err.Error())
 		return
 	case writeRosterError(w, err):

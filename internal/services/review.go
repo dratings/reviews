@@ -1,4 +1,4 @@
-package review
+package services
 
 import (
 	"context"
@@ -9,6 +9,8 @@ import (
 
 	"reviews/internal/clients/roster"
 	"reviews/internal/kafka"
+	"reviews/internal/models"
+	"reviews/internal/storages"
 )
 
 const (
@@ -22,21 +24,21 @@ var (
 	ErrDriverBlocked = errors.New("Водитель заблокирован")
 )
 
-type Service interface {
-	CreateReview(ctx context.Context, review Review) (*Review, error)
+type ReviewService interface {
+	CreateReview(ctx context.Context, review models.Review) (*models.Review, error)
 }
 
-type service struct {
-	storage  Storage
+type reviewService struct {
+	storage  storages.ReviewStorage
 	roster   roster.Client
 	producer *kafka.ReviewProducer
 }
 
-func NewService(storage Storage, roster roster.Client, producer *kafka.ReviewProducer) Service {
-	return &service{storage: storage, roster: roster, producer: producer}
+func NewReviewService(storage storages.ReviewStorage, roster roster.Client, producer *kafka.ReviewProducer) ReviewService {
+	return &reviewService{storage: storage, roster: roster, producer: producer}
 }
 
-func (s *service) CreateReview(ctx context.Context, review Review) (*Review, error) {
+func (s *reviewService) CreateReview(ctx context.Context, review models.Review) (*models.Review, error) {
 	if review.Rating < minRating || review.Rating > maxRating {
 		return nil, ErrInvalidRating
 	}

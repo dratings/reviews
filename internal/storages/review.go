@@ -1,4 +1,4 @@
-package review
+package storages
 
 import (
 	"context"
@@ -9,26 +9,28 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"reviews/internal/models"
 )
 
-type Storage interface {
-	CreateReview(ctx context.Context, review Review) error
-	GetReview(ctx context.Context, driverId uuid.UUID, authorId uuid.UUID, orderID uuid.UUID) (*Review, error)
+type ReviewStorage interface {
+	CreateReview(ctx context.Context, review models.Review) error
+	GetReview(ctx context.Context, driverId uuid.UUID, authorId uuid.UUID, orderID uuid.UUID) (*models.Review, error)
 }
 
-type storage struct {
+type reviewStorage struct {
 	db *pgxpool.Pool
 }
 
-func NewStorage(db *pgxpool.Pool) Storage {
-	return &storage{db: db}
+func NewReviewStorage(db *pgxpool.Pool) ReviewStorage {
+	return &reviewStorage{db: db}
 }
 
 const reviewTable string = "review"
 
 var psql = sq.StatementBuilder.PlaceholderFormat(sq.Dollar)
 
-func (s *storage) CreateReview(ctx context.Context, review Review) error {
+func (s *reviewStorage) CreateReview(ctx context.Context, review models.Review) error {
 	query, args, err := psql.
 		Insert(reviewTable).
 		SetMap(map[string]any{
@@ -52,7 +54,7 @@ func (s *storage) CreateReview(ctx context.Context, review Review) error {
 	return nil
 }
 
-func (s *storage) GetReview(ctx context.Context, driverId uuid.UUID, authorId uuid.UUID, orderId uuid.UUID) (*Review, error) {
+func (s *reviewStorage) GetReview(ctx context.Context, driverId uuid.UUID, authorId uuid.UUID, orderId uuid.UUID) (*models.Review, error) {
 	query, args, err := psql.
 		Select(
 			"id", "driver_id", "author_id", "order_id", "rating", "text",
@@ -70,7 +72,7 @@ func (s *storage) GetReview(ctx context.Context, driverId uuid.UUID, authorId uu
 		return nil, fmt.Errorf("ошибка при получении отзыва: %w", err)
 	}
 
-	review, err := pgx.CollectOneRow(rows, pgx.RowToStructByName[Review])
+	review, err := pgx.CollectOneRow(rows, pgx.RowToStructByName[models.Review])
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
 	}

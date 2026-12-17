@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"reviews/internal/clients/roster"
 	"reviews/internal/kafka"
-	"reviews/internal/modules/moderation"
-	"reviews/internal/modules/review"
+	"reviews/internal/services"
+	"reviews/internal/storages"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
@@ -14,8 +14,8 @@ import (
 )
 
 type Container interface {
-	ReviewService() review.Service
-	ModerationService() moderation.Service
+	ReviewService() services.ReviewService
+	ModerationService() services.ModerationService
 	Close()
 }
 
@@ -23,8 +23,8 @@ type container struct {
 	db                *pgxpool.Pool
 	rosterClient      roster.Client
 	reviewProducer    *kafka.ReviewProducer
-	reviewService     review.Service
-	moderationService moderation.Service
+	reviewService     services.ReviewService
+	moderationService services.ModerationService
 }
 
 func NewContainer(ctx context.Context, cfg config.Config) (Container, error) {
@@ -41,11 +41,11 @@ func NewContainer(ctx context.Context, cfg config.Config) (Container, error) {
 
 	reviewProducer := kafka.NewReviewProducer(cfg.KafkaBrokers())
 
-	reviewStorage := review.NewStorage(db)
-	moderationStorage := moderation.NewStorage(db)
+	reviewStorage := storages.NewReviewStorage(db)
+	moderationStorage := storages.NewModerationStorage(db)
 
-	reviewService := review.NewService(reviewStorage, rosterClient, reviewProducer)
-	moderationService := moderation.NewService(moderationStorage, rosterClient)
+	reviewService := services.NewReviewService(reviewStorage, rosterClient, reviewProducer)
+	moderationService := services.NewModerationService(moderationStorage, rosterClient)
 
 	return &container{
 		db:                db,
@@ -70,11 +70,11 @@ func dbConnect(ctx context.Context, cfg config.Config) (*pgxpool.Pool, error) {
 	return pool, nil
 }
 
-func (c *container) ReviewService() review.Service {
+func (c *container) ReviewService() services.ReviewService {
 	return c.reviewService
 }
 
-func (c *container) ModerationService() moderation.Service {
+func (c *container) ModerationService() services.ModerationService {
 	return c.moderationService
 }
 

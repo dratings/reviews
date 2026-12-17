@@ -1,4 +1,4 @@
-package moderation
+package services
 
 import (
 	"context"
@@ -9,26 +9,28 @@ import (
 	"github.com/google/uuid"
 
 	"reviews/internal/clients/roster"
+	"reviews/internal/models"
+	"reviews/internal/storages"
 )
 
 var (
 	ErrEmptyReason = errors.New("Причина модерации обязательна")
 )
 
-type Service interface {
-	CreateModeration(ctx context.Context, moderation Moderation) (*Moderation, error)
+type ModerationService interface {
+	CreateModeration(ctx context.Context, moderation models.Moderation) (*models.Moderation, error)
 }
 
-type service struct {
-	storage Storage
+type moderationService struct {
+	storage storages.ModerationStorage
 	roster  roster.Client
 }
 
-func NewService(storage Storage, roster roster.Client) Service {
-	return &service{storage: storage, roster: roster}
+func NewModerationService(storage storages.ModerationStorage, roster roster.Client) ModerationService {
+	return &moderationService{storage: storage, roster: roster}
 }
 
-func (s *service) CreateModeration(ctx context.Context, moderation Moderation) (*Moderation, error) {
+func (s *moderationService) CreateModeration(ctx context.Context, moderation models.Moderation) (*models.Moderation, error) {
 	if strings.TrimSpace(moderation.Reason) == "" {
 		return nil, ErrEmptyReason
 	}

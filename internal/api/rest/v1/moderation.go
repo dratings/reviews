@@ -4,7 +4,8 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
-	"reviews/internal/modules/moderation"
+	"reviews/internal/models"
+	"reviews/internal/services"
 	"time"
 
 	"github.com/google/uuid"
@@ -44,7 +45,7 @@ func (h *Handler) CreateModeration(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	createdModeration, err := h.moderation.CreateModeration(r.Context(), moderation.Moderation{
+	createdModeration, err := h.moderation.CreateModeration(r.Context(), models.Moderation{
 		DriverID:    driverID,
 		ModeratorID: req.ModeratorID,
 		IsBlocked:   *req.IsBlocked,
@@ -52,7 +53,7 @@ func (h *Handler) CreateModeration(w http.ResponseWriter, r *http.Request) {
 	})
 
 	switch {
-	case errors.Is(err, moderation.ErrEmptyReason):
+	case errors.Is(err, services.ErrEmptyReason):
 		writeError(w, http.StatusBadRequest, "validation_error", err.Error())
 		return
 	case writeRosterError(w, err):
