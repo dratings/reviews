@@ -10,6 +10,9 @@ import (
 )
 
 type EnvConfig struct {
+	// GRPC
+	GrpcHost string `env:"GRPC_HOST" envDefault:"localhost"`
+	GrpcPort string `env:"GRPC_PORT" envDefault:"50052"`
 	// HTTP
 	HttpHost string `env:"HTTP_HOST,required"`
 	HttpPort string `env:"HTTP_PORT,required"`
@@ -40,6 +43,10 @@ func NewEnvConfig(file string) (Config, error) {
 	}
 
 	return &cfg, nil
+}
+
+func (c *EnvConfig) GrpcAddress() string {
+	return net.JoinHostPort(c.GrpcHost, c.GrpcPort)
 }
 
 func (c *EnvConfig) HttpAddress() string {

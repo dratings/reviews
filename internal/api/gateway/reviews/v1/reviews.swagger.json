@@ -1,0 +1,195 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "reviews/v1/reviews.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "ReviewsService"
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/driver/{driver_id}/moderate": {
+      "post": {
+        "summary": "Провести модерацию водителя",
+        "operationId": "ReviewsService_CreateModeration",
+        "responses": {
+          "201": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CreateModerationResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "driver_id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ReviewsServiceCreateModerationBody"
+            }
+          }
+        ],
+        "tags": [
+          "ReviewsService"
+        ]
+      }
+    },
+    "/v1/driver/{driver_id}/review": {
+      "post": {
+        "summary": "Оставить отзыв о водителе",
+        "operationId": "ReviewsService_CreateReview",
+        "responses": {
+          "201": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CreateReviewResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "driver_id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ReviewsServiceCreateReviewBody"
+            }
+          }
+        ],
+        "tags": [
+          "ReviewsService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "ReviewsServiceCreateModerationBody": {
+      "type": "object",
+      "properties": {
+        "moderator_id": {
+          "type": "string"
+        },
+        "is_blocked": {
+          "type": "boolean",
+          "description": "Обязательное поле, в том числе при значении false."
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "ReviewsServiceCreateReviewBody": {
+      "type": "object",
+      "properties": {
+        "author_id": {
+          "type": "string"
+        },
+        "order_id": {
+          "type": "string"
+        },
+        "rating": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Оценка от 1 до 5."
+        },
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "v1CreateModerationResponse": {
+      "type": "object",
+      "properties": {
+        "moderation_id": {
+          "type": "string"
+        },
+        "driver_id": {
+          "type": "string"
+        },
+        "is_blocked": {
+          "type": "boolean"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "v1CreateReviewResponse": {
+      "type": "object",
+      "properties": {
+        "review_id": {
+          "type": "string"
+        },
+        "driver_id": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  }
+}

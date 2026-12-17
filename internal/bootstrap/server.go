@@ -2,19 +2,24 @@ package bootstrap
 
 import (
 	"log"
-	"net/http"
+	"net"
 	"reviews/config"
-	"time"
+
+	"google.golang.org/grpc"
 )
 
-func RunHttpServer(cfg config.Config, handler http.Handler) error {
-	srv := &http.Server{
-		Addr:              cfg.HttpAddress(),
-		Handler:           handler,
-		ReadHeaderTimeout: 5 * time.Second,
+func RunGrpcServer(cfg config.Config, register func(*grpc.Server)) error {
+	lis, err := net.Listen("tcp", cfg.GrpcAddress())
+	if err != nil {
+		return err
 	}
 
-	log.Printf("HTTP сервер запущен на %s", cfg.HttpAddress())
+	srv := grpc.NewServer()
+	if register != nil {
+		register(srv)
+	}
 
-	return srv.ListenAndServe()
+	log.Printf("GRPC сервер запущен на %s", lis.Addr())
+
+	return srv.Serve(lis)
 }

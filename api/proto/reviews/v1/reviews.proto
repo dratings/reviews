@@ -1,0 +1,56 @@
+syntax = "proto3";
+
+package reviews.v1;
+
+option go_package = "reviews/pkg/api/reviews/v1;reviewsv1";
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+service ReviewsService {
+  // Оставить отзыв о водителе
+  rpc CreateReview(CreateReviewRequest) returns (CreateReviewResponse) {
+    option (google.api.http) = {
+      post: "/v1/driver/{driver_id}/review"
+      body: "*"
+    };
+  }
+
+  // Провести модерацию водителя
+  rpc CreateModeration(CreateModerationRequest) returns (CreateModerationResponse) {
+    option (google.api.http) = {
+      post: "/v1/driver/{driver_id}/moderate"
+      body: "*"
+    };
+  }
+}
+
+message CreateReviewRequest {
+  string driver_id = 1;
+  string author_id = 2;
+  string order_id = 3;
+  // Оценка от 1 до 5.
+  int32 rating = 4;
+  optional string text = 5;
+}
+
+message CreateReviewResponse {
+  string review_id = 1;
+  string driver_id = 2;
+  google.protobuf.Timestamp created_at = 3;
+}
+
+message CreateModerationRequest {
+  string driver_id = 1;
+  string moderator_id = 2;
+  // Обязательное поле, в том числе при значении false.
+  optional bool is_blocked = 3;
+  string reason = 4;
+}
+
+message CreateModerationResponse {
+  string moderation_id = 1;
+  string driver_id = 2;
+  bool is_blocked = 3;
+  google.protobuf.Timestamp created_at = 4;
+}

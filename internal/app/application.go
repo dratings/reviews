@@ -2,10 +2,11 @@ package app
 
 import (
 	"context"
-	"net/http"
+	"log"
 
 	"reviews/config"
-	v1 "reviews/internal/api/rest/v1"
+	"reviews/internal/api/gateway"
+	v1 "reviews/internal/api/grpc/v1"
 	"reviews/internal/bootstrap"
 )
 
@@ -16,8 +17,16 @@ func RunApplication(cfg config.Config) error {
 	}
 	defer c.Close()
 
-	mux := http.NewServeMux()
-	v1.New(c.ReviewService(), c.ModerationService()).Register(mux)
+	gatewayHandler, err := gateway.New(context.Background(), cfg.GrpcAddress())
+	if err != nil {
+		return err
+	}
 
-	return bootstrap.RunHttpServer(cfg, mux)
+	go func() {
+		if err := bootstrap.RunGatewayServer(cfg, gatewayHandler); err != nil {
+			log.Printf("HTTP gateway остановлен: %v", err)
+		}
+	}()
+
+	return bootstrap.RunGrpcServer(cfg, v1.New(c.ReviewService(), c.ModerationService()).Register)
 }
